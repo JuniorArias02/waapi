@@ -1,0 +1,44 @@
+<?php
+
+namespace App\Modulos\Sedes\Aplicacion\CasosDeUso;
+
+use App\Modulos\Sedes\Aplicacion\DTO\CrearSedeDTO;
+use App\Modulos\Sedes\Dominio\Entidades\Sede;
+use App\Modulos\Sedes\Dominio\Excepciones\CodigoSedeDuplicado;
+use App\Modulos\Sedes\Dominio\Interfaces\RepositorioSede;
+
+class CrearSede
+{
+    private RepositorioSede $repositorio;
+
+    public function __construct(RepositorioSede $repositorio)
+    {
+        $this->repositorio = $repositorio;
+    }
+
+    /**
+     * @throws CodigoSedeDuplicado
+     */
+    public function ejecutar(CrearSedeDTO $dto): Sede
+    {
+        if ($this->repositorio->existeCodigoEnProyecto($dto->getProyectoId(), $dto->getCodigo())) {
+            throw new CodigoSedeDuplicado();
+        }
+
+        $sede = new Sede(
+            null,
+            $dto->getProyectoId(),
+            $dto->getNombre(),
+            $dto->getCodigo(),
+            $dto->getDireccion(),
+            $dto->getCiudad(),
+            $dto->getDepartamento(),
+            $dto->getContacto(),
+            $dto->getTelefono(),
+            $dto->getObservaciones(),
+            $dto->isActivo()
+        );
+
+        return $this->repositorio->guardar($sede);
+    }
+}

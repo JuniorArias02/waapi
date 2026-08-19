@@ -1,0 +1,3556 @@
+{
+    "openapi": "3.0.0",
+    "info": {
+        "title": "QA Manager API",
+        "description": "API para la gestión y seguimiento de actividades de QA (Quality Assurance)",
+        "contact": {
+            "email": "soporte@qamanager.local"
+        },
+        "version": "1.0.0"
+    },
+    "paths": {
+        "/api/casos-prueba": {
+            "get": {
+                "tags": [
+                    "Casos de Prueba"
+                ],
+                "summary": "Listar Casos de Prueba",
+                "description": "Obtiene la lista de casos de prueba, opcionalmente filtrados por proyecto o requerimiento",
+                "operationId": "listarCasosPrueba",
+                "parameters": [
+                    {
+                        "name": "proyecto_id",
+                        "in": "query",
+                        "description": "ID del proyecto para filtrar",
+                        "required": false,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "requerimiento_id",
+                        "in": "query",
+                        "description": "ID del requerimiento para filtrar",
+                        "required": false,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Lista obtenida correctamente",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "mensaje": {
+                                            "type": "string",
+                                            "example": "Casos de prueba obtenidos correctamente."
+                                        },
+                                        "datos": {
+                                            "type": "array",
+                                            "items": {
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "integer"
+                                                    },
+                                                    "codigo": {
+                                                        "type": "string"
+                                                    },
+                                                    "titulo": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "type": "object"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Casos de Prueba"
+                ],
+                "summary": "Crear Caso de Prueba",
+                "description": "Registra un nuevo caso de prueba y sus pasos asociados de forma transaccional",
+                "operationId": "crearCasoPrueba",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "proyecto_id",
+                                    "codigo",
+                                    "titulo"
+                                ],
+                                "properties": {
+                                    "proyecto_id": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "requerimiento_id": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "codigo": {
+                                        "type": "string",
+                                        "example": "CP-LOGIN-01"
+                                    },
+                                    "titulo": {
+                                        "type": "string",
+                                        "example": "Login exitoso"
+                                    },
+                                    "descripcion": {
+                                        "type": "string"
+                                    },
+                                    "precondiciones": {
+                                        "type": "string"
+                                    },
+                                    "resultado_esperado": {
+                                        "type": "string"
+                                    },
+                                    "prioridad": {
+                                        "type": "string",
+                                        "example": "alta"
+                                    },
+                                    "tipo": {
+                                        "type": "string",
+                                        "example": "funcional"
+                                    },
+                                    "estado": {
+                                        "type": "string",
+                                        "example": "borrador"
+                                    },
+                                    "pasos": {
+                                        "type": "array",
+                                        "items": {
+                                            "properties": {
+                                                "orden": {
+                                                    "type": "integer",
+                                                    "example": 1
+                                                },
+                                                "descripcion": {
+                                                    "type": "string",
+                                                    "example": "Ingresar credenciales validas"
+                                                },
+                                                "resultado_esperado": {
+                                                    "type": "string",
+                                                    "example": "Se habilita botón login"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Caso de prueba creado correctamente"
+                    },
+                    "409": {
+                        "description": "Código duplicado"
+                    },
+                    "422": {
+                        "description": "Error de validación"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/casos-prueba/{caso}": {
+            "get": {
+                "tags": [
+                    "Casos de Prueba"
+                ],
+                "summary": "Obtener Caso de Prueba",
+                "description": "Obtiene los detalles de un caso de prueba y sus pasos",
+                "operationId": "obtenerCasoPrueba",
+                "parameters": [
+                    {
+                        "name": "caso",
+                        "in": "path",
+                        "description": "ID del caso de prueba",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Caso obtenido correctamente"
+                    },
+                    "404": {
+                        "description": "Caso no encontrado"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "put": {
+                "tags": [
+                    "Casos de Prueba"
+                ],
+                "summary": "Actualizar Caso de Prueba",
+                "description": "Actualiza los datos del caso de prueba y reemplaza sus pasos por los enviados",
+                "operationId": "actualizarCasoPrueba",
+                "parameters": [
+                    {
+                        "name": "caso",
+                        "in": "path",
+                        "description": "ID del caso de prueba",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "proyecto_id",
+                                    "codigo",
+                                    "titulo"
+                                ],
+                                "properties": {
+                                    "proyecto_id": {
+                                        "type": "integer"
+                                    },
+                                    "requerimiento_id": {
+                                        "type": "integer"
+                                    },
+                                    "codigo": {
+                                        "type": "string"
+                                    },
+                                    "titulo": {
+                                        "type": "string"
+                                    },
+                                    "descripcion": {
+                                        "type": "string"
+                                    },
+                                    "precondiciones": {
+                                        "type": "string"
+                                    },
+                                    "resultado_esperado": {
+                                        "type": "string"
+                                    },
+                                    "prioridad": {
+                                        "type": "string"
+                                    },
+                                    "tipo": {
+                                        "type": "string"
+                                    },
+                                    "estado": {
+                                        "type": "string"
+                                    },
+                                    "pasos": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "object"
+                                        }
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Caso actualizado correctamente"
+                    },
+                    "404": {
+                        "description": "Caso no encontrado"
+                    },
+                    "409": {
+                        "description": "Código duplicado"
+                    },
+                    "422": {
+                        "description": "Error de validación"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Casos de Prueba"
+                ],
+                "summary": "Eliminar Caso de Prueba",
+                "description": "Elimina permanentemente un caso de prueba y sus pasos (CASCADE en DB)",
+                "operationId": "eliminarCasoPrueba",
+                "parameters": [
+                    {
+                        "name": "caso",
+                        "in": "path",
+                        "description": "ID del caso de prueba",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Caso eliminado correctamente"
+                    },
+                    "404": {
+                        "description": "Caso no encontrado"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/ciclos-prueba": {
+            "get": {
+                "tags": [
+                    "Ciclos de Prueba"
+                ],
+                "summary": "Listar Ciclos de Prueba",
+                "description": "Obtiene la lista de ciclos de prueba",
+                "operationId": "listarCiclosPrueba",
+                "parameters": [
+                    {
+                        "name": "proyecto_id",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "version_id",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Lista obtenida correctamente"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Ciclos de Prueba"
+                ],
+                "summary": "Crear Ciclo de Prueba",
+                "description": "Registra un ciclo de prueba y sus actividades opcionales",
+                "operationId": "crearCicloPrueba",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "proyecto_id",
+                                    "nombre"
+                                ],
+                                "properties": {
+                                    "proyecto_id": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "version_id": {
+                                        "type": "integer"
+                                    },
+                                    "nombre": {
+                                        "type": "string",
+                                        "example": "Regresión v1.0"
+                                    },
+                                    "descripcion": {
+                                        "type": "string"
+                                    },
+                                    "tipo": {
+                                        "type": "string",
+                                        "example": "regresion"
+                                    },
+                                    "estado": {
+                                        "type": "string",
+                                        "example": "planificado"
+                                    },
+                                    "fecha_inicio": {
+                                        "type": "string",
+                                        "format": "date-time"
+                                    },
+                                    "fecha_fin": {
+                                        "type": "string",
+                                        "format": "date-time"
+                                    },
+                                    "objetivo": {
+                                        "type": "string"
+                                    },
+                                    "alcance": {
+                                        "type": "string"
+                                    },
+                                    "conclusion": {
+                                        "type": "string"
+                                    },
+                                    "observaciones": {
+                                        "type": "string"
+                                    },
+                                    "actividades": {
+                                        "type": "array",
+                                        "items": {
+                                            "properties": {
+                                                "orden": {
+                                                    "type": "integer",
+                                                    "example": 1
+                                                },
+                                                "titulo": {
+                                                    "type": "string",
+                                                    "example": "Setup entorno"
+                                                },
+                                                "descripcion": {
+                                                    "type": "string"
+                                                },
+                                                "tipo": {
+                                                    "type": "string",
+                                                    "example": "configuracion"
+                                                },
+                                                "resultado": {
+                                                    "type": "string",
+                                                    "example": "pendiente"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Ciclo creado"
+                    },
+                    "422": {
+                        "description": "Error validación"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/ciclos-prueba/{ciclo}": {
+            "get": {
+                "tags": [
+                    "Ciclos de Prueba"
+                ],
+                "summary": "Obtener Ciclo de Prueba",
+                "description": "Obtiene detalles de un ciclo y sus actividades",
+                "operationId": "obtenerCicloPrueba",
+                "parameters": [
+                    {
+                        "name": "ciclo",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Ciclo obtenido"
+                    },
+                    "404": {
+                        "description": "No encontrado"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "put": {
+                "tags": [
+                    "Ciclos de Prueba"
+                ],
+                "summary": "Actualizar Ciclo de Prueba",
+                "description": "Actualiza ciclo y reemplaza actividades",
+                "operationId": "actualizarCicloPrueba",
+                "parameters": [
+                    {
+                        "name": "ciclo",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "proyecto_id",
+                                    "nombre"
+                                ],
+                                "properties": {
+                                    "proyecto_id": {
+                                        "type": "integer"
+                                    },
+                                    "version_id": {
+                                        "type": "integer"
+                                    },
+                                    "nombre": {
+                                        "type": "string"
+                                    },
+                                    "descripcion": {
+                                        "type": "string"
+                                    },
+                                    "tipo": {
+                                        "type": "string"
+                                    },
+                                    "estado": {
+                                        "type": "string"
+                                    },
+                                    "fecha_inicio": {
+                                        "type": "string",
+                                        "format": "date-time"
+                                    },
+                                    "fecha_fin": {
+                                        "type": "string",
+                                        "format": "date-time"
+                                    },
+                                    "objetivo": {
+                                        "type": "string"
+                                    },
+                                    "alcance": {
+                                        "type": "string"
+                                    },
+                                    "conclusion": {
+                                        "type": "string"
+                                    },
+                                    "observaciones": {
+                                        "type": "string"
+                                    },
+                                    "actividades": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "object"
+                                        }
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Ciclo actualizado"
+                    },
+                    "404": {
+                        "description": "No encontrado"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Ciclos de Prueba"
+                ],
+                "summary": "Eliminar Ciclo de Prueba",
+                "description": "Elimina un ciclo y sus actividades (CASCADE)",
+                "operationId": "eliminarCicloPrueba",
+                "parameters": [
+                    {
+                        "name": "ciclo",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Ciclo eliminado"
+                    },
+                    "404": {
+                        "description": "No encontrado"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/dashboard/resumen": {
+            "get": {
+                "tags": [
+                    "Dashboard"
+                ],
+                "summary": "Resumen Dashboard",
+                "description": "Obtiene las estadísticas generales para la pantalla principal del dashboard",
+                "operationId": "obtenerResumenDashboard",
+                "responses": {
+                    "200": {
+                        "description": "Resumen obtenido correctamente"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/dashboard/actividad-reciente": {
+            "get": {
+                "tags": [
+                    "Dashboard"
+                ],
+                "summary": "Actividad Reciente",
+                "description": "Obtiene la actividad reciente para el dashboard",
+                "operationId": "obtenerActividadRecienteDashboard",
+                "responses": {
+                    "200": {
+                        "description": "Actividad obtenida correctamente"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/dashboard/radar": {
+            "get": {
+                "tags": [
+                    "Dashboard"
+                ],
+                "summary": "Radar QA",
+                "description": "Obtiene los ítems críticos del radar QA",
+                "operationId": "obtenerRadarDashboard",
+                "responses": {
+                    "200": {
+                        "description": "Radar obtenido correctamente"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/dashboard/ciclo-activo": {
+            "get": {
+                "tags": [
+                    "Dashboard"
+                ],
+                "summary": "Ciclo Activo",
+                "description": "Obtiene la información del ciclo de pruebas activo",
+                "operationId": "obtenerCicloActivoDashboard",
+                "responses": {
+                    "200": {
+                        "description": "Ciclo activo obtenido correctamente"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/dashboard/estado-pruebas": {
+            "get": {
+                "tags": [
+                    "Dashboard"
+                ],
+                "summary": "Estado de Pruebas",
+                "description": "Obtiene el desglose del estado del ciclo de pruebas",
+                "operationId": "obtenerEstadoPruebasDashboard",
+                "responses": {
+                    "200": {
+                        "description": "Estado de pruebas obtenido correctamente"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/dashboard/proyectos-recientes": {
+            "get": {
+                "tags": [
+                    "Dashboard"
+                ],
+                "summary": "Proyectos Recientes",
+                "description": "Obtiene el widget de proyectos recientes",
+                "operationId": "obtenerProyectosRecientesDashboard",
+                "responses": {
+                    "200": {
+                        "description": "Datos del widget obtenidos correctamente"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/documentos": {
+            "get": {
+                "tags": [
+                    "Documentos"
+                ],
+                "summary": "Listar Documentos",
+                "description": "Lista todos los documentos. Permite filtrar por proyecto, ciclo o requerimiento.",
+                "operationId": "listarDocumentos",
+                "parameters": [
+                    {
+                        "name": "proyecto_id",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "ciclo_prueba_id",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "requerimiento_id",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Lista obtenida correctamente"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Documentos"
+                ],
+                "summary": "Subir Documento",
+                "description": "Sube un archivo como documento. Usa multipart/form-data.",
+                "operationId": "subirDocumento",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "required": [
+                                    "proyecto_id",
+                                    "tipo",
+                                    "archivo"
+                                ],
+                                "properties": {
+                                    "proyecto_id": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "ciclo_prueba_id": {
+                                        "type": "integer"
+                                    },
+                                    "requerimiento_id": {
+                                        "type": "integer"
+                                    },
+                                    "tipo": {
+                                        "type": "string",
+                                        "example": "informe"
+                                    },
+                                    "descripcion": {
+                                        "type": "string"
+                                    },
+                                    "archivo": {
+                                        "description": "El documento a subir",
+                                        "type": "string",
+                                        "format": "binary"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Documento subido correctamente"
+                    },
+                    "422": {
+                        "description": "Error validación"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/documentos/{documento}": {
+            "get": {
+                "tags": [
+                    "Documentos"
+                ],
+                "summary": "Obtener Documento",
+                "description": "Obtiene detalles de un documento",
+                "operationId": "obtenerDocumento",
+                "parameters": [
+                    {
+                        "name": "documento",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Documento obtenido"
+                    },
+                    "404": {
+                        "description": "No encontrado"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Documentos"
+                ],
+                "summary": "Eliminar Documento",
+                "description": "Elimina un documento y su archivo físico del servidor",
+                "operationId": "eliminarDocumento",
+                "parameters": [
+                    {
+                        "name": "documento",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Documento eliminado"
+                    },
+                    "404": {
+                        "description": "No encontrado"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/ejecuciones": {
+            "get": {
+                "tags": [
+                    "Ejecuciones"
+                ],
+                "summary": "Listar Ejecuciones",
+                "description": "Obtiene la lista de ejecuciones de casos de prueba",
+                "operationId": "listarEjecuciones",
+                "parameters": [
+                    {
+                        "name": "ciclo_prueba_id",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "caso_prueba_id",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "resultado",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Lista obtenida correctamente"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Ejecuciones"
+                ],
+                "summary": "Crear Ejecución",
+                "description": "Registra una nueva ejecución",
+                "operationId": "crearEjecucion",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "ciclo_prueba_id",
+                                    "caso_prueba_id",
+                                    "resultado",
+                                    "fecha_ejecucion"
+                                ],
+                                "properties": {
+                                    "ciclo_prueba_id": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "caso_prueba_id": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "sede_id": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "resultado": {
+                                        "type": "string",
+                                        "example": "paso"
+                                    },
+                                    "observaciones": {
+                                        "type": "string"
+                                    },
+                                    "fecha_ejecucion": {
+                                        "type": "string",
+                                        "format": "date-time"
+                                    },
+                                    "duracion_segundos": {
+                                        "type": "integer",
+                                        "example": 120
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Ejecución creada"
+                    },
+                    "422": {
+                        "description": "Error validación"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/ejecuciones/{ejecucion}": {
+            "get": {
+                "tags": [
+                    "Ejecuciones"
+                ],
+                "summary": "Obtener Ejecución",
+                "description": "Obtiene detalles de una ejecución",
+                "operationId": "obtenerEjecucion",
+                "parameters": [
+                    {
+                        "name": "ejecucion",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Ejecución obtenida"
+                    },
+                    "404": {
+                        "description": "No encontrada"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "put": {
+                "tags": [
+                    "Ejecuciones"
+                ],
+                "summary": "Actualizar Ejecución",
+                "description": "Actualiza los datos de una ejecución (excepto el ciclo y el caso)",
+                "operationId": "actualizarEjecucion",
+                "parameters": [
+                    {
+                        "name": "ejecucion",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "resultado",
+                                    "fecha_ejecucion"
+                                ],
+                                "properties": {
+                                    "sede_id": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "resultado": {
+                                        "type": "string",
+                                        "example": "fallo"
+                                    },
+                                    "observaciones": {
+                                        "type": "string"
+                                    },
+                                    "fecha_ejecucion": {
+                                        "type": "string",
+                                        "format": "date-time"
+                                    },
+                                    "duracion_segundos": {
+                                        "type": "integer",
+                                        "example": 150
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Ejecución actualizada"
+                    },
+                    "404": {
+                        "description": "No encontrada"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Ejecuciones"
+                ],
+                "summary": "Eliminar Ejecución",
+                "description": "Elimina una ejecución",
+                "operationId": "eliminarEjecucion",
+                "parameters": [
+                    {
+                        "name": "ejecucion",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Ejecución eliminada"
+                    },
+                    "404": {
+                        "description": "No encontrada"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/empresas": {
+            "get": {
+                "tags": [
+                    "Empresas"
+                ],
+                "summary": "Listar empresas",
+                "description": "Obtiene la lista de todas las empresas registradas",
+                "operationId": "listarEmpresas",
+                "responses": {
+                    "200": {
+                        "description": "Lista obtenida correctamente",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "mensaje": {
+                                            "type": "string",
+                                            "example": "Empresas obtenidas correctamente."
+                                        },
+                                        "datos": {
+                                            "type": "array",
+                                            "items": {
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "integer"
+                                                    },
+                                                    "nombre": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "type": "object"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Empresas"
+                ],
+                "summary": "Crear empresa",
+                "description": "Registra una nueva empresa en el sistema",
+                "operationId": "crearEmpresa",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "nombre"
+                                ],
+                                "properties": {
+                                    "nombre": {
+                                        "type": "string",
+                                        "example": "Mi Empresa SAS"
+                                    },
+                                    "identificacion": {
+                                        "type": "string",
+                                        "example": "NIT 900.123.456-7"
+                                    },
+                                    "contacto": {
+                                        "type": "string",
+                                        "example": "Juan Pérez"
+                                    },
+                                    "email": {
+                                        "type": "string",
+                                        "format": "email",
+                                        "example": "contacto@empresa.com"
+                                    },
+                                    "telefono": {
+                                        "type": "string",
+                                        "example": "+57 300 123 4567"
+                                    },
+                                    "observaciones": {
+                                        "type": "string",
+                                        "example": "Cliente principal"
+                                    },
+                                    "activo": {
+                                        "type": "boolean",
+                                        "example": true
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Empresa creada correctamente"
+                    },
+                    "422": {
+                        "description": "Error de validación"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/empresas/{empresa}": {
+            "get": {
+                "tags": [
+                    "Empresas"
+                ],
+                "summary": "Obtener empresa",
+                "description": "Obtiene los detalles de una empresa específica por su ID",
+                "operationId": "obtenerEmpresa",
+                "parameters": [
+                    {
+                        "name": "empresa",
+                        "in": "path",
+                        "description": "ID de la empresa",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Empresa obtenida correctamente"
+                    },
+                    "404": {
+                        "description": "Empresa no encontrada"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "put": {
+                "tags": [
+                    "Empresas"
+                ],
+                "summary": "Actualizar empresa",
+                "description": "Actualiza los datos de una empresa existente",
+                "operationId": "actualizarEmpresa",
+                "parameters": [
+                    {
+                        "name": "empresa",
+                        "in": "path",
+                        "description": "ID de la empresa",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "nombre"
+                                ],
+                                "properties": {
+                                    "nombre": {
+                                        "type": "string",
+                                        "example": "Mi Empresa SAS Editada"
+                                    },
+                                    "identificacion": {
+                                        "type": "string"
+                                    },
+                                    "contacto": {
+                                        "type": "string"
+                                    },
+                                    "email": {
+                                        "type": "string",
+                                        "format": "email"
+                                    },
+                                    "telefono": {
+                                        "type": "string"
+                                    },
+                                    "observaciones": {
+                                        "type": "string"
+                                    },
+                                    "activo": {
+                                        "type": "boolean"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Empresa actualizada correctamente"
+                    },
+                    "404": {
+                        "description": "Empresa no encontrada"
+                    },
+                    "422": {
+                        "description": "Error de validación"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Empresas"
+                ],
+                "summary": "Eliminar empresa",
+                "description": "Elimina permanentemente una empresa del sistema",
+                "operationId": "eliminarEmpresa",
+                "parameters": [
+                    {
+                        "name": "empresa",
+                        "in": "path",
+                        "description": "ID de la empresa",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Empresa eliminada correctamente"
+                    },
+                    "404": {
+                        "description": "Empresa no encontrada"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/evidencias": {
+            "get": {
+                "tags": [
+                    "Evidencias"
+                ],
+                "summary": "Listar Evidencias",
+                "description": "Lista todas las evidencias. Permite filtrar por proyecto, incidencia, ejecución o actividad.",
+                "operationId": "listarEvidencias",
+                "parameters": [
+                    {
+                        "name": "proyecto_id",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "incidencia_id",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "ejecucion_id",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "actividad_ciclo_id",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Lista obtenida correctamente"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Evidencias"
+                ],
+                "summary": "Subir Evidencia",
+                "description": "Sube un archivo como evidencia. Usa multipart/form-data. Máx 50MB.",
+                "operationId": "subirEvidencia",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "required": [
+                                    "proyecto_id",
+                                    "archivo"
+                                ],
+                                "properties": {
+                                    "proyecto_id": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "incidencia_id": {
+                                        "type": "integer"
+                                    },
+                                    "ejecucion_id": {
+                                        "type": "integer"
+                                    },
+                                    "actividad_ciclo_id": {
+                                        "type": "integer"
+                                    },
+                                    "descripcion": {
+                                        "type": "string"
+                                    },
+                                    "archivo": {
+                                        "description": "El archivo a subir",
+                                        "type": "string",
+                                        "format": "binary"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Evidencia subida correctamente"
+                    },
+                    "422": {
+                        "description": "Error validación"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/evidencias/{evidencia}": {
+            "get": {
+                "tags": [
+                    "Evidencias"
+                ],
+                "summary": "Obtener Evidencia",
+                "description": "Obtiene detalles de una evidencia",
+                "operationId": "obtenerEvidencia",
+                "parameters": [
+                    {
+                        "name": "evidencia",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Evidencia obtenida"
+                    },
+                    "404": {
+                        "description": "No encontrada"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Evidencias"
+                ],
+                "summary": "Eliminar Evidencia",
+                "description": "Elimina una evidencia y su archivo físico del servidor",
+                "operationId": "eliminarEvidencia",
+                "parameters": [
+                    {
+                        "name": "evidencia",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Evidencia eliminada"
+                    },
+                    "404": {
+                        "description": "No encontrada"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/incidencias": {
+            "get": {
+                "tags": [
+                    "Incidencias"
+                ],
+                "summary": "Listar Incidencias",
+                "description": "Obtiene la lista de incidencias (bugs)",
+                "operationId": "listarIncidencias",
+                "parameters": [
+                    {
+                        "name": "proyecto_id",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "ejecucion_id",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "estado",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Lista obtenida correctamente"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Incidencias"
+                ],
+                "summary": "Crear Incidencia",
+                "description": "Registra una nueva incidencia con etiquetas opcionales",
+                "operationId": "crearIncidencia",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "proyecto_id",
+                                    "codigo",
+                                    "titulo",
+                                    "descripcion",
+                                    "severidad",
+                                    "prioridad",
+                                    "fecha_reporte"
+                                ],
+                                "properties": {
+                                    "proyecto_id": {
+                                        "type": "integer"
+                                    },
+                                    "requerimiento_id": {
+                                        "type": "integer"
+                                    },
+                                    "caso_prueba_id": {
+                                        "type": "integer"
+                                    },
+                                    "ejecucion_id": {
+                                        "type": "integer"
+                                    },
+                                    "sede_id": {
+                                        "type": "integer"
+                                    },
+                                    "codigo": {
+                                        "type": "string",
+                                        "example": "BUG-001"
+                                    },
+                                    "titulo": {
+                                        "type": "string",
+                                        "example": "Error en login"
+                                    },
+                                    "descripcion": {
+                                        "type": "string"
+                                    },
+                                    "pasos_reproduccion": {
+                                        "type": "string"
+                                    },
+                                    "resultado_esperado": {
+                                        "type": "string"
+                                    },
+                                    "resultado_obtenido": {
+                                        "type": "string"
+                                    },
+                                    "severidad": {
+                                        "type": "string",
+                                        "example": "mayor"
+                                    },
+                                    "prioridad": {
+                                        "type": "string",
+                                        "example": "alta"
+                                    },
+                                    "estado": {
+                                        "type": "string",
+                                        "example": "nueva"
+                                    },
+                                    "fecha_reporte": {
+                                        "type": "string",
+                                        "format": "date-time"
+                                    },
+                                    "etiquetas": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "string",
+                                            "example": "UI"
+                                        }
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Incidencia creada"
+                    },
+                    "422": {
+                        "description": "Error validación o código duplicado"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/incidencias/{incidencia}": {
+            "get": {
+                "tags": [
+                    "Incidencias"
+                ],
+                "summary": "Obtener Incidencia",
+                "description": "Obtiene detalles de una incidencia",
+                "operationId": "obtenerIncidencia",
+                "parameters": [
+                    {
+                        "name": "incidencia",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Incidencia obtenida"
+                    },
+                    "404": {
+                        "description": "No encontrada"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "put": {
+                "tags": [
+                    "Incidencias"
+                ],
+                "summary": "Actualizar Incidencia",
+                "description": "Actualiza los datos de una incidencia y sobreescribe sus etiquetas",
+                "operationId": "actualizarIncidencia",
+                "parameters": [
+                    {
+                        "name": "incidencia",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "titulo",
+                                    "descripcion",
+                                    "severidad",
+                                    "prioridad",
+                                    "estado"
+                                ],
+                                "properties": {
+                                    "titulo": {
+                                        "type": "string"
+                                    },
+                                    "descripcion": {
+                                        "type": "string"
+                                    },
+                                    "severidad": {
+                                        "type": "string"
+                                    },
+                                    "prioridad": {
+                                        "type": "string"
+                                    },
+                                    "estado": {
+                                        "type": "string"
+                                    },
+                                    "fecha_resolucion": {
+                                        "type": "string",
+                                        "format": "date-time"
+                                    },
+                                    "etiquetas": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "string"
+                                        }
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Incidencia actualizada"
+                    },
+                    "404": {
+                        "description": "No encontrada"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Incidencias"
+                ],
+                "summary": "Eliminar Incidencia",
+                "description": "Elimina una incidencia",
+                "operationId": "eliminarIncidencia",
+                "parameters": [
+                    {
+                        "name": "incidencia",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Incidencia eliminada"
+                    },
+                    "404": {
+                        "description": "No encontrada"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/proyectos": {
+            "get": {
+                "tags": [
+                    "Proyectos"
+                ],
+                "summary": "Listar proyectos",
+                "description": "Obtiene la lista de todos los proyectos filtrada por estado o nombre de la empresa",
+                "operationId": "listarProyectos",
+                "parameters": [
+                    {
+                        "name": "estado",
+                        "in": "query",
+                        "description": "Estado del proyecto para filtrar (activo, pausado, finalizado, cancelado)",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "nombre_empresa",
+                        "in": "query",
+                        "description": "Nombre de la empresa para filtrar/buscar",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "buscar",
+                        "in": "query",
+                        "description": "Nombre del proyecto para buscar",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Lista obtenida correctamente",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "mensaje": {
+                                            "type": "string",
+                                            "example": "Proyectos obtenidos correctamente."
+                                        },
+                                        "datos": {
+                                            "type": "array",
+                                            "items": {
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "integer"
+                                                    },
+                                                    "nombre": {
+                                                        "type": "string"
+                                                    },
+                                                    "estado": {
+                                                        "type": "string"
+                                                    },
+                                                    "empresaNombre": {
+                                                        "type": "string"
+                                                    },
+                                                    "empresaObservacion": {
+                                                        "type": "string",
+                                                        "nullable": true
+                                                    }
+                                                },
+                                                "type": "object"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Proyectos"
+                ],
+                "summary": "Crear proyecto",
+                "description": "Registra un nuevo proyecto en el sistema asociado a una empresa",
+                "operationId": "crearProyecto",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "empresa_id",
+                                    "nombre",
+                                    "codigo"
+                                ],
+                                "properties": {
+                                    "empresa_id": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "nombre": {
+                                        "type": "string",
+                                        "example": "Sistema de Ventas POS"
+                                    },
+                                    "codigo": {
+                                        "type": "string",
+                                        "example": "PRJ-VENTAS-01"
+                                    },
+                                    "descripcion": {
+                                        "type": "string",
+                                        "example": "Proyecto de modernización del POS"
+                                    },
+                                    "tipo": {
+                                        "type": "string",
+                                        "example": "web"
+                                    },
+                                    "estado": {
+                                        "type": "string",
+                                        "example": "activo"
+                                    },
+                                    "fecha_inicio": {
+                                        "type": "string",
+                                        "format": "date",
+                                        "example": "2026-09-01"
+                                    },
+                                    "fecha_fin": {
+                                        "type": "string",
+                                        "format": "date",
+                                        "example": "2027-03-01"
+                                    },
+                                    "observaciones": {
+                                        "type": "string",
+                                        "example": "Fase inicial"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Proyecto creado correctamente"
+                    },
+                    "409": {
+                        "description": "Código de proyecto duplicado"
+                    },
+                    "422": {
+                        "description": "Error de validación"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/proyectos/{proyecto}": {
+            "get": {
+                "tags": [
+                    "Proyectos"
+                ],
+                "summary": "Obtener proyecto",
+                "description": "Obtiene los detalles de un proyecto específico por su ID",
+                "operationId": "obtenerProyecto",
+                "parameters": [
+                    {
+                        "name": "proyecto",
+                        "in": "path",
+                        "description": "ID del proyecto",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Proyecto obtenido correctamente"
+                    },
+                    "404": {
+                        "description": "Proyecto no encontrado"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "put": {
+                "tags": [
+                    "Proyectos"
+                ],
+                "summary": "Actualizar proyecto",
+                "description": "Actualiza los datos de un proyecto existente",
+                "operationId": "actualizarProyecto",
+                "parameters": [
+                    {
+                        "name": "proyecto",
+                        "in": "path",
+                        "description": "ID del proyecto",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "empresa_id",
+                                    "nombre",
+                                    "codigo"
+                                ],
+                                "properties": {
+                                    "empresa_id": {
+                                        "type": "integer"
+                                    },
+                                    "nombre": {
+                                        "type": "string"
+                                    },
+                                    "codigo": {
+                                        "type": "string"
+                                    },
+                                    "descripcion": {
+                                        "type": "string"
+                                    },
+                                    "tipo": {
+                                        "type": "string"
+                                    },
+                                    "estado": {
+                                        "type": "string"
+                                    },
+                                    "fecha_inicio": {
+                                        "type": "string",
+                                        "format": "date"
+                                    },
+                                    "fecha_fin": {
+                                        "type": "string",
+                                        "format": "date"
+                                    },
+                                    "observaciones": {
+                                        "type": "string"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Proyecto actualizado correctamente"
+                    },
+                    "404": {
+                        "description": "Proyecto no encontrado"
+                    },
+                    "409": {
+                        "description": "Código de proyecto duplicado"
+                    },
+                    "422": {
+                        "description": "Error de validación"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Proyectos"
+                ],
+                "summary": "Eliminar proyecto",
+                "description": "Elimina permanentemente un proyecto del sistema",
+                "operationId": "eliminarProyecto",
+                "parameters": [
+                    {
+                        "name": "proyecto",
+                        "in": "path",
+                        "description": "ID del proyecto",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Proyecto eliminado correctamente"
+                    },
+                    "404": {
+                        "description": "Proyecto no encontrado"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/requerimientos": {
+            "get": {
+                "tags": [
+                    "Requerimientos"
+                ],
+                "summary": "Listar requerimientos",
+                "description": "Obtiene la lista de todos los requerimientos",
+                "operationId": "listarRequerimientos",
+                "parameters": [
+                    {
+                        "name": "proyecto_id",
+                        "in": "query",
+                        "description": "ID del proyecto para filtrar los requerimientos",
+                        "required": false,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Lista obtenida correctamente",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "mensaje": {
+                                            "type": "string",
+                                            "example": "Requerimientos obtenidos correctamente."
+                                        },
+                                        "datos": {
+                                            "type": "array",
+                                            "items": {
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "integer"
+                                                    },
+                                                    "codigo": {
+                                                        "type": "string"
+                                                    },
+                                                    "titulo": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "type": "object"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Requerimientos"
+                ],
+                "summary": "Crear requerimiento",
+                "description": "Registra un nuevo requerimiento en el sistema",
+                "operationId": "crearRequerimiento",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "proyecto_id",
+                                    "codigo",
+                                    "titulo",
+                                    "tipo",
+                                    "prioridad"
+                                ],
+                                "properties": {
+                                    "proyecto_id": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "sede_id": {
+                                        "type": "integer",
+                                        "example": null
+                                    },
+                                    "codigo": {
+                                        "type": "string",
+                                        "example": "REQ-001"
+                                    },
+                                    "titulo": {
+                                        "type": "string",
+                                        "example": "Agregar botón de exportar"
+                                    },
+                                    "descripcion": {
+                                        "type": "string",
+                                        "example": "El usuario debe poder exportar a PDF."
+                                    },
+                                    "tipo": {
+                                        "type": "string",
+                                        "example": "mejora"
+                                    },
+                                    "prioridad": {
+                                        "type": "string",
+                                        "example": "media"
+                                    },
+                                    "estado": {
+                                        "type": "string",
+                                        "example": "pendiente"
+                                    },
+                                    "solicitante": {
+                                        "type": "string",
+                                        "example": "Juan Pérez"
+                                    },
+                                    "fecha_solicitud": {
+                                        "type": "string",
+                                        "format": "date",
+                                        "example": "2026-09-01"
+                                    },
+                                    "fecha_resolucion": {
+                                        "type": "string",
+                                        "format": "date"
+                                    },
+                                    "observaciones": {
+                                        "type": "string"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Requerimiento creado correctamente"
+                    },
+                    "409": {
+                        "description": "Código de requerimiento duplicado en este proyecto"
+                    },
+                    "422": {
+                        "description": "Error de validación"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/requerimientos/{requerimiento}": {
+            "get": {
+                "tags": [
+                    "Requerimientos"
+                ],
+                "summary": "Obtener requerimiento",
+                "description": "Obtiene los detalles de un requerimiento por su ID",
+                "operationId": "obtenerRequerimiento",
+                "parameters": [
+                    {
+                        "name": "requerimiento",
+                        "in": "path",
+                        "description": "ID del requerimiento",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Requerimiento obtenido correctamente"
+                    },
+                    "404": {
+                        "description": "Requerimiento no encontrado"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "put": {
+                "tags": [
+                    "Requerimientos"
+                ],
+                "summary": "Actualizar requerimiento",
+                "description": "Actualiza los datos de un requerimiento existente",
+                "operationId": "actualizarRequerimiento",
+                "parameters": [
+                    {
+                        "name": "requerimiento",
+                        "in": "path",
+                        "description": "ID del requerimiento",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "proyecto_id",
+                                    "codigo",
+                                    "titulo",
+                                    "tipo",
+                                    "prioridad"
+                                ],
+                                "properties": {
+                                    "proyecto_id": {
+                                        "type": "integer"
+                                    },
+                                    "sede_id": {
+                                        "type": "integer",
+                                        "example": null
+                                    },
+                                    "codigo": {
+                                        "type": "string"
+                                    },
+                                    "titulo": {
+                                        "type": "string"
+                                    },
+                                    "descripcion": {
+                                        "type": "string"
+                                    },
+                                    "tipo": {
+                                        "type": "string"
+                                    },
+                                    "prioridad": {
+                                        "type": "string"
+                                    },
+                                    "estado": {
+                                        "type": "string"
+                                    },
+                                    "solicitante": {
+                                        "type": "string"
+                                    },
+                                    "fecha_solicitud": {
+                                        "type": "string",
+                                        "format": "date"
+                                    },
+                                    "fecha_resolucion": {
+                                        "type": "string",
+                                        "format": "date"
+                                    },
+                                    "observaciones": {
+                                        "type": "string"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Requerimiento actualizado correctamente"
+                    },
+                    "404": {
+                        "description": "Requerimiento no encontrado"
+                    },
+                    "409": {
+                        "description": "Código de requerimiento duplicado"
+                    },
+                    "422": {
+                        "description": "Error de validación"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Requerimientos"
+                ],
+                "summary": "Eliminar requerimiento",
+                "description": "Elimina un requerimiento del sistema",
+                "operationId": "eliminarRequerimiento",
+                "parameters": [
+                    {
+                        "name": "requerimiento",
+                        "in": "path",
+                        "description": "ID del requerimiento",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Requerimiento eliminado correctamente"
+                    },
+                    "404": {
+                        "description": "Requerimiento no encontrado"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/sedes": {
+            "get": {
+                "tags": [
+                    "Sedes"
+                ],
+                "summary": "Listar sedes",
+                "description": "Obtiene la lista de todas las sedes, opcionalmente filtradas por proyecto",
+                "operationId": "listarSedes",
+                "parameters": [
+                    {
+                        "name": "proyecto_id",
+                        "in": "query",
+                        "description": "ID del proyecto para filtrar las sedes",
+                        "required": false,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Lista obtenida correctamente",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "mensaje": {
+                                            "type": "string",
+                                            "example": "Sedes obtenidas correctamente."
+                                        },
+                                        "datos": {
+                                            "type": "array",
+                                            "items": {
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "integer"
+                                                    },
+                                                    "nombre": {
+                                                        "type": "string"
+                                                    },
+                                                    "codigo": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "type": "object"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Sedes"
+                ],
+                "summary": "Crear sede",
+                "description": "Registra una nueva sede asociada a un proyecto",
+                "operationId": "crearSede",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "proyecto_id",
+                                    "nombre",
+                                    "codigo"
+                                ],
+                                "properties": {
+                                    "proyecto_id": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "nombre": {
+                                        "type": "string",
+                                        "example": "Sede Principal Norte"
+                                    },
+                                    "codigo": {
+                                        "type": "string",
+                                        "example": "SED-NORTE-01"
+                                    },
+                                    "direccion": {
+                                        "type": "string",
+                                        "example": "Calle 100 # 15-20"
+                                    },
+                                    "ciudad": {
+                                        "type": "string",
+                                        "example": "Bogotá"
+                                    },
+                                    "departamento": {
+                                        "type": "string",
+                                        "example": "Cundinamarca"
+                                    },
+                                    "contacto": {
+                                        "type": "string",
+                                        "example": "María López"
+                                    },
+                                    "telefono": {
+                                        "type": "string",
+                                        "example": "+57 300 1234567"
+                                    },
+                                    "observaciones": {
+                                        "type": "string",
+                                        "example": "Sede administrativa"
+                                    },
+                                    "activo": {
+                                        "type": "boolean",
+                                        "example": true
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Sede creada correctamente"
+                    },
+                    "409": {
+                        "description": "Código de sede duplicado"
+                    },
+                    "422": {
+                        "description": "Error de validación"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/sedes/{sede}": {
+            "get": {
+                "tags": [
+                    "Sedes"
+                ],
+                "summary": "Obtener sede",
+                "description": "Obtiene los detalles de una sede por su ID",
+                "operationId": "obtenerSede",
+                "parameters": [
+                    {
+                        "name": "sede",
+                        "in": "path",
+                        "description": "ID de la sede",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Sede obtenida correctamente"
+                    },
+                    "404": {
+                        "description": "Sede no encontrada"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "put": {
+                "tags": [
+                    "Sedes"
+                ],
+                "summary": "Actualizar sede",
+                "description": "Actualiza los datos de una sede existente",
+                "operationId": "actualizarSede",
+                "parameters": [
+                    {
+                        "name": "sede",
+                        "in": "path",
+                        "description": "ID de la sede",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "proyecto_id",
+                                    "nombre",
+                                    "codigo"
+                                ],
+                                "properties": {
+                                    "proyecto_id": {
+                                        "type": "integer"
+                                    },
+                                    "nombre": {
+                                        "type": "string"
+                                    },
+                                    "codigo": {
+                                        "type": "string"
+                                    },
+                                    "direccion": {
+                                        "type": "string"
+                                    },
+                                    "ciudad": {
+                                        "type": "string"
+                                    },
+                                    "departamento": {
+                                        "type": "string"
+                                    },
+                                    "contacto": {
+                                        "type": "string"
+                                    },
+                                    "telefono": {
+                                        "type": "string"
+                                    },
+                                    "observaciones": {
+                                        "type": "string"
+                                    },
+                                    "activo": {
+                                        "type": "boolean"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Sede actualizada correctamente"
+                    },
+                    "404": {
+                        "description": "Sede no encontrada"
+                    },
+                    "409": {
+                        "description": "Código de sede duplicado"
+                    },
+                    "422": {
+                        "description": "Error de validación"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Sedes"
+                ],
+                "summary": "Eliminar sede",
+                "description": "Elimina permanentemente una sede del sistema",
+                "operationId": "eliminarSede",
+                "parameters": [
+                    {
+                        "name": "sede",
+                        "in": "path",
+                        "description": "ID de la sede",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Sede eliminada correctamente"
+                    },
+                    "404": {
+                        "description": "Sede no encontrada"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/login": {
+            "post": {
+                "tags": [
+                    "Autenticación"
+                ],
+                "summary": "Iniciar sesión",
+                "description": "Autentica al usuario y devuelve un token JWT",
+                "operationId": "login",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "email",
+                                    "password"
+                                ],
+                                "properties": {
+                                    "email": {
+                                        "type": "string",
+                                        "format": "email",
+                                        "example": "admin@example.com"
+                                    },
+                                    "password": {
+                                        "type": "string",
+                                        "format": "password",
+                                        "example": "password123"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Autenticación exitosa",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "mensaje": {
+                                            "type": "string",
+                                            "example": "Autenticación exitosa."
+                                        },
+                                        "datos": {
+                                            "properties": {
+                                                "token": {
+                                                    "type": "string",
+                                                    "example": "eyJ0eXAi..."
+                                                },
+                                                "tipo": {
+                                                    "type": "string",
+                                                    "example": "bearer"
+                                                },
+                                                "expira_en": {
+                                                    "type": "integer",
+                                                    "example": 3600
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Credenciales inválidas",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "mensaje": {
+                                            "type": "string",
+                                            "example": "Las credenciales proporcionadas son incorrectas."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Datos no válidos",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "mensaje": {
+                                            "type": "string",
+                                            "example": "Los datos enviados no son válidos."
+                                        },
+                                        "errores": {
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/usuarios/perfil": {
+            "get": {
+                "tags": [
+                    "Usuarios"
+                ],
+                "summary": "Obtener perfil",
+                "description": "Obtiene los datos del usuario autenticado actualmente",
+                "operationId": "obtenerPerfil",
+                "responses": {
+                    "200": {
+                        "description": "Perfil obtenido correctamente",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "mensaje": {
+                                            "type": "string",
+                                            "example": "Perfil obtenido correctamente."
+                                        },
+                                        "datos": {
+                                            "properties": {
+                                                "id": {
+                                                    "type": "integer",
+                                                    "example": 1
+                                                },
+                                                "nombre": {
+                                                    "type": "string",
+                                                    "example": "Administrador"
+                                                },
+                                                "email": {
+                                                    "type": "string",
+                                                    "example": "admin@example.com"
+                                                },
+                                                "activo": {
+                                                    "type": "boolean",
+                                                    "example": true
+                                                },
+                                                "creado_el": {
+                                                    "type": "string",
+                                                    "example": "2026-08-14 14:30:00"
+                                                },
+                                                "actualizado_el": {
+                                                    "type": "string",
+                                                    "example": "2026-08-14 14:30:00"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "No autenticado"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "put": {
+                "tags": [
+                    "Usuarios"
+                ],
+                "summary": "Actualizar perfil",
+                "description": "Actualiza los datos básicos del usuario autenticado",
+                "operationId": "actualizarPerfil",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "nombre",
+                                    "email"
+                                ],
+                                "properties": {
+                                    "nombre": {
+                                        "type": "string",
+                                        "example": "Nuevo Nombre"
+                                    },
+                                    "email": {
+                                        "type": "string",
+                                        "format": "email",
+                                        "example": "nuevo@example.com"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Perfil actualizado correctamente",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "mensaje": {
+                                            "type": "string",
+                                            "example": "Perfil actualizado correctamente."
+                                        },
+                                        "datos": {
+                                            "properties": {
+                                                "id": {
+                                                    "type": "integer",
+                                                    "example": 1
+                                                },
+                                                "nombre": {
+                                                    "type": "string",
+                                                    "example": "Nuevo Nombre"
+                                                },
+                                                "email": {
+                                                    "type": "string",
+                                                    "example": "nuevo@example.com"
+                                                },
+                                                "activo": {
+                                                    "type": "boolean",
+                                                    "example": true
+                                                },
+                                                "creado_el": {
+                                                    "type": "string",
+                                                    "example": "2026-08-14 14:30:00"
+                                                },
+                                                "actualizado_el": {
+                                                    "type": "string",
+                                                    "example": "2026-08-14 14:35:00"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "No autenticado"
+                    },
+                    "422": {
+                        "description": "Error de validación"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/usuarios/perfil/password": {
+            "put": {
+                "tags": [
+                    "Usuarios"
+                ],
+                "summary": "Cambiar contraseña",
+                "description": "Cambia la contraseña del usuario autenticado",
+                "operationId": "cambiarPassword",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "password_actual",
+                                    "nuevo_password",
+                                    "nuevo_password_confirmation"
+                                ],
+                                "properties": {
+                                    "password_actual": {
+                                        "type": "string",
+                                        "format": "password",
+                                        "example": "password123"
+                                    },
+                                    "nuevo_password": {
+                                        "type": "string",
+                                        "format": "password",
+                                        "example": "passwordNuevo456"
+                                    },
+                                    "nuevo_password_confirmation": {
+                                        "type": "string",
+                                        "format": "password",
+                                        "example": "passwordNuevo456"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Contraseña actualizada correctamente",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "mensaje": {
+                                            "type": "string",
+                                            "example": "Contraseña actualizada correctamente."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Contraseña actual incorrecta",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "mensaje": {
+                                            "type": "string",
+                                            "example": "La contraseña actual proporcionada es incorrecta."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "No autenticado"
+                    },
+                    "422": {
+                        "description": "Error de validación"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/versiones": {
+            "get": {
+                "tags": [
+                    "Versiones"
+                ],
+                "summary": "Listar versiones",
+                "description": "Obtiene la lista de todas las versiones, opcionalmente filtradas por proyecto",
+                "operationId": "listarVersiones",
+                "parameters": [
+                    {
+                        "name": "proyecto_id",
+                        "in": "query",
+                        "description": "ID del proyecto para filtrar las versiones",
+                        "required": false,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Lista obtenida correctamente",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "mensaje": {
+                                            "type": "string",
+                                            "example": "Versiones obtenidas correctamente."
+                                        },
+                                        "datos": {
+                                            "type": "array",
+                                            "items": {
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "integer"
+                                                    },
+                                                    "nombre": {
+                                                        "type": "string"
+                                                    },
+                                                    "version": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "type": "object"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Versiones"
+                ],
+                "summary": "Crear versión",
+                "description": "Registra una nueva versión asociada a un proyecto",
+                "operationId": "crearVersion",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "proyecto_id",
+                                    "nombre",
+                                    "version"
+                                ],
+                                "properties": {
+                                    "proyecto_id": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "nombre": {
+                                        "type": "string",
+                                        "example": "Release 1.0"
+                                    },
+                                    "version": {
+                                        "type": "string",
+                                        "example": "v1.0.0"
+                                    },
+                                    "descripcion": {
+                                        "type": "string",
+                                        "example": "Primer lanzamiento estable"
+                                    },
+                                    "fecha_lanzamiento": {
+                                        "type": "string",
+                                        "format": "date",
+                                        "example": "2026-10-15"
+                                    },
+                                    "estado": {
+                                        "type": "string",
+                                        "example": "planificada"
+                                    },
+                                    "observaciones": {
+                                        "type": "string"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Versión creada correctamente"
+                    },
+                    "409": {
+                        "description": "Código de versión duplicado"
+                    },
+                    "422": {
+                        "description": "Error de validación"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/proyectos/{proyecto}/versiones": {
+            "get": {
+                "tags": [
+                    "Versiones"
+                ],
+                "summary": "Versiones por proyecto",
+                "description": "Obtiene las versiones de un proyecto específico",
+                "operationId": "listarVersionesPorProyecto",
+                "parameters": [
+                    {
+                        "name": "proyecto",
+                        "in": "path",
+                        "description": "ID del proyecto",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Lista obtenida correctamente",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "mensaje": {
+                                            "type": "string",
+                                            "example": "Versiones obtenidas correctamente."
+                                        },
+                                        "datos": {
+                                            "type": "array",
+                                            "items": {
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "integer"
+                                                    },
+                                                    "nombre": {
+                                                        "type": "string"
+                                                    },
+                                                    "version": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "type": "object"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/versiones/{version}": {
+            "get": {
+                "tags": [
+                    "Versiones"
+                ],
+                "summary": "Obtener versión",
+                "description": "Obtiene los detalles de una versión por su ID",
+                "operationId": "obtenerVersion",
+                "parameters": [
+                    {
+                        "name": "version",
+                        "in": "path",
+                        "description": "ID de la versión",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Versión obtenida correctamente"
+                    },
+                    "404": {
+                        "description": "Versión no encontrada"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "put": {
+                "tags": [
+                    "Versiones"
+                ],
+                "summary": "Actualizar versión",
+                "description": "Actualiza los datos de una versión existente",
+                "operationId": "actualizarVersion",
+                "parameters": [
+                    {
+                        "name": "version",
+                        "in": "path",
+                        "description": "ID de la versión",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "proyecto_id",
+                                    "nombre",
+                                    "version"
+                                ],
+                                "properties": {
+                                    "proyecto_id": {
+                                        "type": "integer"
+                                    },
+                                    "nombre": {
+                                        "type": "string"
+                                    },
+                                    "version": {
+                                        "type": "string"
+                                    },
+                                    "descripcion": {
+                                        "type": "string"
+                                    },
+                                    "fecha_lanzamiento": {
+                                        "type": "string",
+                                        "format": "date"
+                                    },
+                                    "estado": {
+                                        "type": "string"
+                                    },
+                                    "observaciones": {
+                                        "type": "string"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Versión actualizada correctamente"
+                    },
+                    "404": {
+                        "description": "Versión no encontrada"
+                    },
+                    "409": {
+                        "description": "Código de versión duplicado"
+                    },
+                    "422": {
+                        "description": "Error de validación"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Versiones"
+                ],
+                "summary": "Eliminar versión",
+                "description": "Elimina permanentemente una versión del sistema",
+                "operationId": "eliminarVersion",
+                "parameters": [
+                    {
+                        "name": "version",
+                        "in": "path",
+                        "description": "ID de la versión",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Versión eliminada correctamente"
+                    },
+                    "404": {
+                        "description": "Versión no encontrada"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        }
+    },
+    "components": {
+        "securitySchemes": {
+            "bearerAuth": {
+                "type": "http",
+                "description": "Autenticación mediante JWT. Introduzca el token en el formato: Bearer <token>",
+                "name": "Authorization",
+                "in": "header",
+                "bearerFormat": "JWT",
+                "scheme": "bearer"
+            }
+        }
+    },
+    "tags": [
+        {
+            "name": "Casos de Prueba",
+            "description": "Casos de Prueba"
+        },
+        {
+            "name": "Ciclos de Prueba",
+            "description": "Ciclos de Prueba"
+        },
+        {
+            "name": "Dashboard",
+            "description": "Dashboard"
+        },
+        {
+            "name": "Documentos",
+            "description": "Documentos"
+        },
+        {
+            "name": "Ejecuciones",
+            "description": "Ejecuciones"
+        },
+        {
+            "name": "Empresas",
+            "description": "Empresas"
+        },
+        {
+            "name": "Evidencias",
+            "description": "Evidencias"
+        },
+        {
+            "name": "Incidencias",
+            "description": "Incidencias"
+        },
+        {
+            "name": "Proyectos",
+            "description": "Proyectos"
+        },
+        {
+            "name": "Requerimientos",
+            "description": "Requerimientos"
+        },
+        {
+            "name": "Sedes",
+            "description": "Sedes"
+        },
+        {
+            "name": "Autenticación",
+            "description": "Autenticación"
+        },
+        {
+            "name": "Usuarios",
+            "description": "Usuarios"
+        },
+        {
+            "name": "Versiones",
+            "description": "Versiones"
+        }
+    ]
+}

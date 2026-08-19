@@ -1,0 +1,591 @@
+// ============================================================
+// QA PERSONAL - DATABASE V1
+// ============================================================
+
+
+// ============================================================
+// USUARIO
+// Un solo usuario actualmente, pero preparado para auditoría.
+// ============================================================
+
+Table usuarios {
+  id bigint [pk, increment]
+  nombre varchar(150) [not null]
+  email varchar(150) [not null, unique]
+  password varchar(255) [not null]
+  activo boolean [not null, default: true]
+  created_at timestamp
+  updated_at timestamp
+}
+
+
+// ============================================================
+// EMPRESAS
+// Una empresa puede tener múltiples proyectos.
+// ============================================================
+
+Table empresas {
+  id bigint [pk, increment]
+  nombre varchar(200) [not null]
+  identificacion varchar(100)
+  contacto varchar(150)
+  email varchar(150)
+  telefono varchar(50)
+  observaciones text
+  activo boolean [not null, default: true]
+  created_at timestamp
+  updated_at timestamp
+}
+
+
+// ============================================================
+// PROYECTOS
+// Un proyecto pertenece a una empresa.
+// ============================================================
+
+Table proyectos {
+  id bigint [pk, increment]
+  empresa_id bigint [not null]
+
+  nombre varchar(200) [not null]
+  codigo varchar(50) [not null]
+  descripcion text
+
+  tipo varchar(50)
+  estado varchar(30) [not null]
+
+  fecha_inicio date
+  fecha_fin date
+
+  observaciones text
+
+  created_at timestamp
+  updated_at timestamp
+
+  indexes {
+    (empresa_id, codigo) [unique]
+  }
+}
+
+
+// ============================================================
+// SEDES
+// Un proyecto puede utilizarse en varias sedes.
+// ============================================================
+
+Table sedes {
+  id bigint [pk, increment]
+  proyecto_id bigint [not null]
+
+  nombre varchar(150) [not null]
+  codigo varchar(50) [not null]
+
+  direccion varchar(255)
+  ciudad varchar(100)
+  departamento varchar(100)
+
+  contacto varchar(150)
+  telefono varchar(50)
+
+  observaciones text
+  activo boolean [not null, default: true]
+
+  created_at timestamp
+  updated_at timestamp
+
+  indexes {
+    (proyecto_id, codigo) [unique]
+  }
+}
+
+
+// ============================================================
+// REQUERIMIENTOS
+//
+// Son solicitudes de la empresa/usuario:
+// - Mejoras
+// - Cambios
+// - Nuevas funcionalidades
+// - Correcciones
+// - Solicitudes
+// ============================================================
+
+Table requerimientos {
+  id bigint [pk, increment]
+  proyecto_id bigint [not null]
+  sede_id bigint
+
+  codigo varchar(50) [not null]
+
+  titulo varchar(200) [not null]
+  descripcion text
+
+  tipo varchar(30) [not null]
+  prioridad varchar(30) [not null]
+  estado varchar(30) [not null]
+
+  solicitante varchar(150)
+
+  fecha_solicitud date
+  fecha_resolucion date
+
+  observaciones text
+
+  created_at timestamp
+  updated_at timestamp
+
+  indexes {
+    (proyecto_id, codigo) [unique]
+  }
+}
+
+
+// ============================================================
+// VERSIONES
+// Versiones del software que serán probadas.
+// ============================================================
+
+Table versiones {
+  id bigint [pk, increment]
+  proyecto_id bigint [not null]
+
+  nombre varchar(100) [not null]
+  version varchar(50) [not null]
+
+  descripcion text
+
+  fecha_lanzamiento date
+
+  estado varchar(30) [not null]
+
+  observaciones text
+
+  created_at timestamp
+  updated_at timestamp
+
+  indexes {
+    (proyecto_id, version) [unique]
+  }
+}
+
+
+// ============================================================
+// CICLOS DE PRUEBA
+//
+// Representa una sesión/ciclo formal de pruebas.
+// ============================================================
+
+Table ciclos_prueba {
+  id bigint [pk, increment]
+
+  proyecto_id bigint [not null]
+  version_id bigint
+
+  nombre varchar(150) [not null]
+
+  descripcion text
+
+  tipo varchar(50)
+  estado varchar(30) [not null]
+
+  fecha_inicio datetime
+  fecha_fin datetime
+
+  objetivo text
+  alcance text
+  conclusion text
+
+  observaciones text
+
+  created_at timestamp
+  updated_at timestamp
+}
+
+
+// ============================================================
+// ACTIVIDADES DEL CICLO
+//
+// Bitácora de todo lo realizado durante el ciclo.
+//
+// Ejemplo:
+//
+// 1. Preparación del entorno
+// 2. Validación del login
+// 3. Prueba de pacientes
+// 4. Revisión de reportes
+// 5. Regresión
+//
+// Estas actividades aparecen enumeradas en el informe.
+// ============================================================
+
+Table actividades_ciclo {
+  id bigint [pk, increment]
+
+  ciclo_prueba_id bigint [not null]
+
+  orden int [not null]
+
+  titulo varchar(200) [not null]
+  descripcion text
+
+  tipo varchar(50)
+
+  resultado varchar(30)
+
+  fecha_inicio datetime
+  fecha_fin datetime
+
+  observaciones text
+
+  created_at timestamp
+  updated_at timestamp
+
+  indexes {
+    (ciclo_prueba_id, orden) [unique]
+  }
+}
+
+
+// ============================================================
+// CASOS DE PRUEBA
+// ============================================================
+
+Table casos_prueba {
+  id bigint [pk, increment]
+
+  proyecto_id bigint [not null]
+  requerimiento_id bigint
+
+  codigo varchar(50) [not null]
+
+  titulo varchar(200) [not null]
+
+  descripcion text
+
+  precondiciones text
+
+  resultado_esperado text
+
+  prioridad varchar(30)
+  tipo varchar(50)
+
+  estado varchar(30) [not null]
+
+  created_at timestamp
+  updated_at timestamp
+
+  indexes {
+    (proyecto_id, codigo) [unique]
+  }
+}
+
+
+// ============================================================
+// PASOS DEL CASO DE PRUEBA
+// ============================================================
+
+Table pasos_caso_prueba {
+  id bigint [pk, increment]
+
+  caso_prueba_id bigint [not null]
+
+  orden int [not null]
+
+  descripcion text [not null]
+
+  resultado_esperado text
+
+  created_at timestamp
+
+  indexes {
+    (caso_prueba_id, orden) [unique]
+  }
+}
+
+
+// ============================================================
+// EJECUCIONES
+//
+// Una ejecución representa la ejecución real de un caso.
+// Puede ejecutarse en una sede determinada.
+// ============================================================
+
+Table ejecuciones_caso_prueba {
+  id bigint [pk, increment]
+
+  ciclo_prueba_id bigint [not null]
+  caso_prueba_id bigint [not null]
+
+  sede_id bigint
+
+  resultado varchar(30) [not null]
+
+  observaciones text
+
+  fecha_ejecucion datetime [not null]
+
+  duracion_segundos int
+
+  created_at timestamp
+  updated_at timestamp
+}
+
+
+// ============================================================
+// INCIDENCIAS
+//
+// Errores encontrados durante las pruebas.
+// ============================================================
+
+Table incidencias {
+  id bigint [pk, increment]
+
+  proyecto_id bigint [not null]
+
+  requerimiento_id bigint
+  caso_prueba_id bigint
+  ejecucion_id bigint
+  sede_id bigint
+
+  codigo varchar(50) [not null]
+
+  titulo varchar(200) [not null]
+
+  descripcion text [not null]
+
+  pasos_reproduccion text
+
+  resultado_esperado text
+  resultado_obtenido text
+
+  severidad varchar(30) [not null]
+  prioridad varchar(30) [not null]
+  estado varchar(30) [not null]
+
+  fecha_reporte datetime [not null]
+  fecha_resolucion datetime
+
+  solucion_aplicada text
+
+  observaciones text
+
+  created_at timestamp
+  updated_at timestamp
+
+  indexes {
+    (proyecto_id, codigo) [unique]
+  }
+}
+
+
+// ============================================================
+// EVIDENCIAS
+//
+// Capturas, videos, archivos, logs, etc.
+// ============================================================
+
+Table evidencias {
+  id bigint [pk, increment]
+
+  proyecto_id bigint [not null]
+  incidencia_id bigint
+  ejecucion_id bigint
+  actividad_ciclo_id bigint
+
+  nombre varchar(255) [not null]
+  nombre_original varchar(255)
+  ruta varchar(500) [not null]
+
+  tipo varchar(100)
+  extension varchar(20)
+  tamano_bytes bigint
+
+  descripcion text
+
+  created_at timestamp
+}
+
+
+// ============================================================
+// ETIQUETAS
+// ============================================================
+
+Table etiquetas {
+  id bigint [pk, increment]
+
+  proyecto_id bigint [not null]
+
+  nombre varchar(50) [not null]
+
+  created_at timestamp
+
+  indexes {
+    (proyecto_id, nombre) [unique]
+  }
+}
+
+
+// ============================================================
+// ETIQUETAS DE INCIDENCIAS
+// ============================================================
+
+Table incidencia_etiquetas {
+  incidencia_id bigint [not null]
+  etiqueta_id bigint [not null]
+
+  indexes {
+    (incidencia_id, etiqueta_id) [pk]
+  }
+}
+
+
+// ============================================================
+// DOCUMENTOS
+//
+// Documentos generados por el sistema:
+//
+// - Informe de ciclo
+// - Informe de pruebas
+// - Informe de incidencias
+// - Informe de requerimientos
+// - Matriz de trazabilidad
+// - Informe general
+//
+// Se almacena la referencia al archivo generado.
+// ============================================================
+
+Table documentos {
+  id bigint [pk, increment]
+
+  proyecto_id bigint [not null]
+
+  ciclo_prueba_id bigint
+  requerimiento_id bigint
+
+  tipo varchar(50) [not null]
+
+  nombre varchar(255) [not null]
+
+  descripcion text
+
+  ruta varchar(500) [not null]
+
+  formato varchar(20) [not null]
+
+  fecha_generacion datetime [not null]
+
+  created_at timestamp
+}
+
+
+// ============================================================
+// AUDITORÍA
+//
+// Registro de cambios realizados dentro del sistema.
+// ============================================================
+
+Table auditoria {
+  id bigint [pk, increment]
+
+  usuario_id bigint
+
+  proyecto_id bigint
+
+  entidad varchar(100) [not null]
+  entidad_id bigint [not null]
+
+  accion varchar(50) [not null]
+
+  datos_anteriores json
+  datos_nuevos json
+
+  created_at timestamp
+}
+
+
+// ============================================================
+// RELACIONES
+// ============================================================
+
+
+// Usuario
+Ref: auditoria.usuario_id > usuarios.id
+
+
+// Empresa -> Proyectos
+Ref: proyectos.empresa_id > empresas.id
+
+
+// Proyecto -> Sedes
+Ref: sedes.proyecto_id > proyectos.id
+
+
+// Proyecto -> Requerimientos
+Ref: requerimientos.proyecto_id > proyectos.id
+
+// Requerimiento -> Sede
+Ref: requerimientos.sede_id > sedes.id
+
+
+// Proyecto -> Versiones
+Ref: versiones.proyecto_id > proyectos.id
+
+
+// Proyecto -> Ciclos
+Ref: ciclos_prueba.proyecto_id > proyectos.id
+
+// Ciclo -> Versión
+Ref: ciclos_prueba.version_id > versiones.id
+
+
+// Ciclo -> Actividades
+Ref: actividades_ciclo.ciclo_prueba_id > ciclos_prueba.id
+
+
+// Proyecto -> Casos de prueba
+Ref: casos_prueba.proyecto_id > proyectos.id
+
+// Caso -> Requerimiento
+Ref: casos_prueba.requerimiento_id > requerimientos.id
+
+
+// Caso -> Pasos
+Ref: pasos_caso_prueba.caso_prueba_id > casos_prueba.id
+
+
+// Ejecuciones
+Ref: ejecuciones_caso_prueba.ciclo_prueba_id > ciclos_prueba.id
+Ref: ejecuciones_caso_prueba.caso_prueba_id > casos_prueba.id
+Ref: ejecuciones_caso_prueba.sede_id > sedes.id
+
+
+// Incidencias
+Ref: incidencias.proyecto_id > proyectos.id
+Ref: incidencias.requerimiento_id > requerimientos.id
+Ref: incidencias.caso_prueba_id > casos_prueba.id
+Ref: incidencias.ejecucion_id > ejecuciones_caso_prueba.id
+Ref: incidencias.sede_id > sedes.id
+
+
+// Evidencias
+Ref: evidencias.proyecto_id > proyectos.id
+Ref: evidencias.incidencia_id > incidencias.id
+Ref: evidencias.ejecucion_id > ejecuciones_caso_prueba.id
+Ref: evidencias.actividad_ciclo_id > actividades_ciclo.id
+
+
+// Etiquetas
+Ref: etiquetas.proyecto_id > proyectos.id
+
+Ref: incidencia_etiquetas.incidencia_id > incidencias.id
+Ref: incidencia_etiquetas.etiqueta_id > etiquetas.id
+
+
+// Documentos
+Ref: documentos.proyecto_id > proyectos.id
+Ref: documentos.ciclo_prueba_id > ciclos_prueba.id
+Ref: documentos.requerimiento_id > requerimientos.id
+
+
+// Auditoría
+Ref: auditoria.proyecto_id > proyectos.id
